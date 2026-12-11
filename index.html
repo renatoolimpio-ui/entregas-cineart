@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Entregas Cineart</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5b0f2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Entregas">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bastidor de produtora, rápido e animado de usar.
+   IDEA: a sala de cinema: faixa de veludo vinho com letreiro dourado da Cineart, e as fichas dos jobs embaixo.
+   PICTURE: a lista de fichas coloridas, com a régua de etapas e as peças acendendo em verde.
+   COLOUR and TYPE: vinho profundo + dourado da marca, cores vivas por tipo (azul corporativo, rosa eventos); League Spartan como o logo, Inter no texto.
+   LAYOUT: faixa vinho com resumo em blocos coloridos, abas e filtros, fichas em coluna (grade no Mac), detalhe em painel. */
+:root{color-scheme:light dark;--gold:#c9a253;--wine:#5b0f2e;--corp:#2563eb;--evt:#db2777;--bg:light-dark(#f6f1ea,#140c10);--card:light-dark(#fff,#21161b);--ink:light-dark(#17181b,#eceae6);--mute:light-dark(#6b6c70,#9a9ba0);--line:light-dark(#eadfd2,#3a2a31);--rec:#e0352b;--ok:light-dark(#1d8a52,#3cc17c);--warn:light-dark(#c27a00,#f0a936);--soft:light-dark(#f3ebe1,#2c1f25)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:'League Spartan',Inter,sans-serif;margin:0;line-height:1.05}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--rec);outline-offset:2px}
+header{background:radial-gradient(120% 140% at 0% 0%,#8a1a45 0%,var(--wine) 45%,#2a0716 100%);color:#fff;padding:calc(20px + env(safe-area-inset-top)) max(4vw,16px) 18px}
+header>div{max-width:1240px;margin:auto}
+.top{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:clamp(26px,5vw,36px);font-weight:800;display:flex;align-items:center;gap:10px}
+h1{color:var(--gold);letter-spacing:.02em}h1 small{display:block;font:500 13px Inter,sans-serif;color:#f3d9e3;letter-spacing:0;margin-top:4px}
+h1 i{width:12px;height:12px;border-radius:50%;background:var(--rec);display:inline-block;box-shadow:0 0 0 4px rgba(224,53,43,.25)}
+.sync{font-size:13px;color:#f3d9e3;background:rgba(255,255,255,.12);padding:4px 10px;border-radius:999px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 4px}
+.stat{border-radius:16px;padding:12px 14px;color:#fff;background:#7a4b5c}.stat:nth-child(1){background:linear-gradient(135deg,#f59e0b,#ea580c)}.stat:nth-child(2){background:linear-gradient(135deg,#ef4444,#be123c)}.stat:nth-child(3){background:linear-gradient(135deg,#22c55e,#15803d)}.stat:nth-child(4){background:linear-gradient(135deg,#14b8a6,#0e7490)}
+.stat b{display:block;font:800 clamp(22px,5vw,30px)/1 'League Spartan',sans-serif}
+.stat span{font-size:13px;opacity:.9}
+
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar>div{max-width:1240px;margin:auto;padding:10px max(4vw,16px);display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--gold);color:#2a0716;border-color:var(--gold)}
+.chip small{opacity:.6;margin-left:4px}
+#q{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;font-size:16px;min-height:44px}
+main{max-width:1240px;margin:auto;padding:14px max(4vw,16px) 90px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:12px}
+.job{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--corp);border-radius:16px;box-shadow:0 2px 10px rgba(91,15,46,.06);padding:14px 14px 12px;display:flex;flex-direction:column;gap:10px;text-align:left;width:100%}
+.job.evt{border-top-color:var(--evt)}.tip{font-weight:700;color:var(--corp)}.job.evt .tip{color:var(--evt)}
+.job.late{border-color:color-mix(in srgb,var(--rec) 55%,var(--line))}
+.jh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.jh h3{font-size:18px;font-weight:700}
+.meta{font-size:13px;color:var(--mute);margin-top:4px}
+.tag{flex:none;font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;background:var(--soft);white-space:nowrap}
+.tag.lib{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.tag.del{background:var(--ink);color:var(--bg)}
+.tag.late{background:color-mix(in srgb,var(--rec) 15%,transparent);color:var(--rec)}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.st{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--mute);border:0;background:none;padding:4px 0;min-height:44px}
+.st i{width:100%;height:8px;border-radius:4px;background:var(--line)}
+.st.ok i{background:var(--ok)}.st.bad i{background:var(--rec)}.st.wip i{background:var(--warn)}
+.st.ok{color:var(--ink)}
+.pc{display:flex;flex-wrap:wrap;gap:4px}.pc span{font-size:12px;border-radius:8px;padding:3px 8px;background:var(--soft);white-space:nowrap}.pc span.full{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}.pc span.half{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}.pc span.nao{text-decoration:line-through;opacity:.55}
+.pt{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center}.pt b{font-size:14px;font-weight:600}.pt .h{font-size:12px;color:var(--mute)}
+.pt .seg{flex-wrap:nowrap}.pt .seg button{padding:6px 8px;flex:1}
+.ck{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:44px;font-size:14px;font-weight:600}.ck[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}.ck:disabled{opacity:.35}
+.foot{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);gap:8px}
+.foot b{color:var(--ink);font-weight:600}
+.open{border:1px solid var(--line);background:none;border-radius:10px;padding:8px 12px;min-height:40px;font-size:14px;font-weight:600}
+.mh{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 2px;padding-bottom:6px;border-bottom:2px solid var(--gold)}.mh:first-child{margin-top:0}.mh h2{font-size:24px;font-weight:800;color:var(--wine)}:root[data-theme=dark] .mh h2{color:var(--gold)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mh h2{color:var(--gold)}}.mh span{font-size:13px;color:var(--mute)}
+.cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--soft);border-radius:12px;padding:4px;gap:4px}.cats button{border:0;background:none;border-radius:9px;min-height:40px;font-weight:700;font-size:14px}.cats button[aria-pressed=true]{background:var(--wine);color:var(--gold)}.cats button[data-cat=corp][aria-pressed=true]{background:var(--corp);color:#fff}.cats button[data-cat=evt][aria-pressed=true]{background:var(--evt);color:#fff}
+.empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:40px 0}
+.add{position:fixed;right:max(4vw,16px);bottom:calc(18px + env(safe-area-inset-bottom));background:linear-gradient(135deg,#8a1a45,var(--wine));color:var(--gold)!important;color:#fff;border:0;border-radius:999px;padding:14px 20px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:6}
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(680px,100%);max-height:92dvh;border-radius:20px 20px 0 0;margin:auto auto 0}
+@media(min-width:760px){dialog{border-radius:20px;margin:auto}}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dh{position:sticky;top:0;background:var(--wine);color:#fff;padding:16px 18px 10px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start;z-index:2}
+.dh input{font:700 22px/1.2 'League Spartan',sans-serif;border:0;background:none;color:var(--gold);width:100%;padding:4px 0}
+.x{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:50%;width:40px;height:40px;flex:none;font-size:20px}
+.db{padding:14px 18px 22px;display:flex;flex-direction:column;gap:16px}
+.row{display:flex;flex-direction:column;gap:6px}
+.row>label,.lbl{font-size:13px;font-weight:600;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 12px;min-height:44px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button.g[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.seg button.r[aria-pressed=true]{background:var(--rec);border-color:var(--rec);color:#fff}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.f{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px;width:100%}
+textarea.f{min-height:80px;resize:vertical}
+.link{display:flex;gap:6px}.link a{flex:none;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;padding:0 12px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
+.dateq{display:flex;gap:6px}.dateq button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 12px;font-size:14px;font-weight:600}
+.verdict{border-radius:14px;padding:14px;font-weight:600;background:var(--soft)}
+.verdict.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.verdict ul{margin:6px 0 0;padding-left:18px;font-weight:400;color:var(--ink);font-size:14px}
+.danger{border:1px solid var(--rec);color:var(--rec);background:none;border-radius:10px;padding:10px 14px;min-height:44px;font-weight:600}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.st i{transition:background .25s}}
+#gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:linear-gradient(160deg,#7a1640,#5b0f2e 55%,#2a0716);padding:24px}
+#gate[hidden]{display:none}
+#gate form{background:#fff;color:#17181b;border-radius:20px;padding:28px 24px;width:min(360px,100%);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#gate img{width:150px;margin:0 auto 10px;display:block}
+#gate h2{font-size:22px;margin-bottom:6px}
+#gate p{margin:0 0 16px;color:#6b6c70;font-size:14px}
+#gate input{width:100%;padding:12px 14px;border:2px solid #eadfd2;border-radius:12px;font-size:18px;text-align:center;background:#fff;color:#17181b}
+#gate button{margin-top:12px;width:100%;padding:12px;border:0;border-radius:12px;background:#c9a253;color:#2a0716;font-weight:700;font-size:16px}
+#gate .err{color:#e0352b;font-size:14px;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="gate" hidden><form id="gate-f"><img src="icons/logo-gold.png" alt="Cineart Films" onerror="this.remove()"><h2>Entregas Cineart</h2><p>Digite o código da equipe pra entrar.</p><input id="gate-k" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="código"><div class="err" id="gate-err" hidden>Código errado, tenta de novo.</div><button>Entrar</button></form></div>
+
+<header>
+  <div><div class="top"><h1><i></i><span>CINEART<small>Controle de entregas</small></span></h1><span class="sync" id="sync">Conectando…</span></div>
+  <div class="stats" id="stats"></div></div>
+</header>
+<div class="bar"><div>
+  <div class="cats" id="cats"></div>
+  <div class="chips" id="chips"></div>
+  <input id="q" type="search" placeholder="Buscar cliente ou projeto" autocomplete="off">
+</div></div>
+<main id="list"><p class="empty">Carregando os jobs…</p></main>
+<button class="add" id="add">+ Novo job</button>
+<dialog id="dlg"></dialog>
+<script>
+{
+const PECAS=[["reels","Reels"],["short","Short Film"],["trailer","Trailer"],["completo","Filme completo"],["sameday","Same Day"],["clipe","Clipe"]];
+const pg=(j,k)=>(j.pecas&&j.pecas[k])||{};
+const STEPS=[["ent","Entregue"],["apr","Aprovou"],["alt","Alteração"],["drv","Drive"],["yt","YouTube"],["ctr","Contrato"]];
+const FILTERS=[["pend","Pendentes"],["lib","Liberar brutos"],["late","Atrasados"],["agd","Agendados"],["del","Deletados"],["all","Todos"]];
+let pend=0,col=true,jobs=[],filter="pend",cat="all",q="",openId=null;
+const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const catOf=j=>["Casamento","Infantil","Evento"].includes(j.tipo)?"evt":"corp";
+const inCat=j=>cat==="all"||catOf(j)===cat;
+try{cat=localStorage.getItem("ent-cat")||"all"}catch(e){}
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const br=s=>s?s.slice(8,10)+"/"+s.slice(5,7)+"/"+s.slice(2,4):"";
+const safeUrl=u=>/^https:\/\//i.test(u||"")?u:"";
+
+function step(j,k){
+  if(k==="ent")return j.entregue?"ok":"";
+  if(k==="apr")return j.aprovado?"ok":"";
+  if(k==="alt")return j.alt==="nao"||j.alt==="concluida"?"ok":j.alt==="andamento"?"wip":"";
+  if(k==="drv")return j.drive==="ok"||j.drive==="na"?"ok":j.drive==="quebrado"||j.drive==="falta"?"bad":"";
+  if(k==="yt")return j.yt==="ok"||j.yt==="na"?"ok":j.yt==="quebrado"||j.yt==="publico"||j.yt==="falta"?"bad":"";
+  if(k==="ctr")return j.nadaFalta?"ok":"";
+}
+const done=j=>STEPS.filter(([k])=>step(j,k)==="ok").length;
+const liberado=j=>done(j)===6;
+const late=j=>!j.agendado&&!j.entregue&&j.prazo&&j.prazo<today();
+function label(j){
+  if(j.deletado)return["Brutos deletados","del"];
+  if(liberado(j))return["Liberado p/ deletar","lib"];
+  if(late(j))return["Atrasado","late"];
+  if(j.agendado)return["Agendado",""];
+  if(j.aprovado)return["Aprovado",""];
+  if(j.entregue)return["Entregue",""];
+  return[j.emEdicao?"Em edição":"A conferir",""];
+}
+function inFilter(j,f){
+  if(f==="all")return true;
+  if(f==="del")return!!j.deletado;
+  if(j.deletado)return false;
+  if(f==="agd")return!!j.agendado;
+  if(f==="lib")return liberado(j);
+  if(f==="late")return late(j);
+  if(f==="pend")return!j.agendado&&!liberado(j);
+}
+function stats(){
+  const live=jobs.filter(j=>!j.deletado&&inCat(j));
+  const gbLib=live.filter(liberado).reduce((a,j)=>a+(+j.gb||0),0);
+  const s=[["Pendentes",live.filter(j=>!j.agendado&&!liberado(j)).length,""],["Atrasados",live.filter(late).length,"hot"],["Liberar brutos",live.filter(liberado).length,"good"],["GB p/ liberar",gbLib.toFixed(0),"good"]];
+  $("#stats").innerHTML=s.map(([t,n,c])=>`<div class="stat ${c}"><b>${esc(n)}</b><span>${t}</span></div>`).join("");
+  $("#cats").innerHTML=[["all","Todos"],["corp","Corporativo"],["evt","Eventos"]].map(([k,t])=>`<button data-cat="${k}" aria-pressed="${k===cat}">${t}</button>`).join("");
+  $("#chips").innerHTML=FILTERS.map(([k,t])=>`<button class="chip" data-f="${k}" aria-pressed="${k===filter}">${t}<small>${jobs.filter(j=>inCat(j)&&inFilter(j,k)).length}</small></button>`).join("");
+}
+function render(){
+  stats();
+  const n=q.trim().toLowerCase();
+  const list=jobs.filter(j=>inCat(j)&&inFilter(j,filter)&&(!n||(j.nome+" "+j.tipo+" "+j.obs).toLowerCase().includes(n)))
+    .sort((a,b)=>(late(b)-late(a))||(!!a.agendado-!!b.agendado)||(a.agendado?String(a.capt).localeCompare(String(b.capt)):String(b.capt).localeCompare(String(a.capt))));
+  if(!list.length){$("#list").innerHTML=`<p class="empty">${jobs.length?"Nada aqui. Tudo em dia nesse filtro.":"Nenhum job salvo ainda."}</p>`;return}
+  const groups=new Map();
+  for(const j of list){const k=(j.capt||"").slice(0,7)||"sem";if(!groups.has(k))groups.set(k,[]);groups.get(k).push(j)}
+  const keys=[...groups.keys()].sort((a,b)=>a==="sem"?1:b==="sem"?-1:filter==="agd"?a.localeCompare(b):b.localeCompare(a));
+  $("#list").innerHTML=keys.map(k=>{const g=groups.get(k);const gb=g.reduce((a,j)=>a+(+j.gb||0),0);
+    const t=k==="sem"?"Sem data":MESES[+k.slice(5,7)-1]+" "+k.slice(0,4);
+    return`<div class="mh"><h2>${t}</h2><span>${g.length} ${g.length>1?"jobs":"job"}${gb?" · "+gb.toFixed(0)+" GB":""}</span></div>`+g.map(card).join("")}).join("");
+}
+function pcChips(j){
+  const known=PECAS.filter(([k])=>pg(j,k).tem!=null);const unk=PECAS.length-known.length;
+  return`<div class="pc">${known.map(([k,l])=>{const p=pg(j,k);if(p.tem===false)return`<span class="nao">${l}</span>`;
+    const c=p.drive&&p.yt?"full":p.drive||p.yt?"half":"";return`<span class="${c}">${l} · ${p.drive?"Drive ✓":"Drive —"} · ${p.yt?"YT ✓":"YT —"}</span>`}).join("")}${unk?`<span>${unk} ${unk>1?"peças":"peça"} a marcar</span>`:""}</div>`}
+function card(j){{const [t,c]=label(j);return`<article class="job ${catOf(j)} ${late(j)?"late":""}">
+    <div class="jh"><div><h3>${esc(j.nome)}</h3><div class="meta"><span class="tip">${esc(j.tipo)}</span>${j.capt?" · gravado "+br(j.capt):""}${j.prazo?" · prazo "+br(j.prazo):""}</div></div><span class="tag ${c}">${t}</span></div>
+    ${j.agendado?"":`<div class="steps">${STEPS.map(([k,l])=>`<button class="st ${step(j,k)}" data-id="${esc(j.id)}" data-quick="${k}" title="${l}"><i></i>${l}</button>`).join("")}</div>`}
+    ${j.agendado?"":pcChips(j)}
+    <div class="foot"><span>${j.gb!=null&&j.gb!==""?`Brutos <b>${esc(j.gb)} GB</b>`:esc(j.brutos?"Brutos: "+j.brutos:"")}</span><button class="open" data-open="${esc(j.id)}">Detalhes</button></div>
+  </article>`}}
+const API_URL="__API_URL__";
+const hasGAS=typeof google!=="undefined"&&google.script&&google.script.run;
+const getK=()=>localStorage.getItem("ent-k")||"";
+async function run(fn,...args){
+  if(hasGAS)return new Promise((ok,err)=>google.script.run.withSuccessHandler(ok).withFailureHandler(err)[fn](...args));
+  let r;
+  if(fn==="listar")r=await fetch(API_URL+"?fn=listar&k="+encodeURIComponent(getK())+"&t="+Date.now());
+  else r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({k:getK(),fn,args})});
+  const b=await r.json();
+  if(!b.ok){if(b.erro==="chave"){localStorage.removeItem("ent-k");showGate(true)}throw new Error(b.erro)}
+  return b.data;
+}
+function showGate(bad){
+  const g=$("#gate");g.hidden=false;$("#gate-err").hidden=!bad;const i=$("#gate-k");i.value="";setTimeout(()=>i.focus(),50);
+}
+async function save(id,patch){
+  const j=jobs.find(x=>x.id===id);if(!j)return;
+  Object.assign(j,patch);render();if(openId===id)drawDlg();
+  pend++;$("#sync").textContent="Salvando…";
+  try{await run("salvar",id,patch);$("#sync").textContent="Salvo"}catch(e){$("#sync").textContent="Erro ao salvar: "+(e&&e.message||"tente de novo")}
+  finally{pend--}
+}
+function quick(id,k){
+  const j=jobs.find(x=>x.id===id);openId=id;drawDlg();$("#dlg").showModal();
+  const el=$(`#dlg [data-sec="${k}"]`);if(el)el.scrollIntoView({block:"center"});
+}
+function seg(field,opts,cur){return`<div class="seg" data-field="${field}">${opts.map(([v,t,c])=>`<button class="${c||""}" data-v="${v}" aria-pressed="${cur===v}">${t}</button>`).join("")}</div>`}
+function dateRow(field,lbl,v,sec){return`<div class="row" data-sec="${sec}"><label for="f-${field}">${lbl}</label><div class="dateq"><input class="f" type="date" id="f-${field}" data-in="${field}" value="${esc(v)}"><button data-today="${field}">Hoje</button>${v?`<button data-clear="${field}">Limpar</button>`:""}</div></div>`}
+function drawDlg(){
+  const j=jobs.find(x=>x.id===openId);if(!j)return;
+  const miss=STEPS.filter(([k])=>step(j,k)!=="ok").map(([,l])=>l);
+  $("#dlg").innerHTML=`<div class="dh"><input data-in="nome" value="${esc(j.nome)}" aria-label="Nome do job"><button class="x" data-close aria-label="Fechar">×</button></div>
+  <div class="db">
+    <div class="verdict ${miss.length?"":"ok"}">${j.deletado?"Brutos deletados em "+br(j.deletado):miss.length?"Ainda não dá pra deletar os brutos. Falta:<ul>"+miss.map(m=>"<li>"+m+"</li>").join("")+"</ul>":"Tudo certo. Brutos liberados pra deletar."}</div>
+    <div class="two"><div class="row"><label for="f-tipo">Tipo</label><select class="f" id="f-tipo" data-in="tipo">${["Casamento","Infantil","Evento","Corporativo","Reels"].map(t=>`<option ${t===j.tipo?"selected":""}>${t}</option>`).join("")}</select></div>
+    <div class="row"><span class="lbl">Situação</span>${seg("agendado",[[true,"Agendado"],[false,"Já gravado"]],!!j.agendado)}</div></div>
+    <div class="two"><div class="row"><label for="f-capt">Data da gravação</label><input class="f" type="date" id="f-capt" data-in="capt" value="${esc(j.capt)}"></div>
+    <div class="row"><label for="f-prazo">Prazo de entrega</label><input class="f" type="date" id="f-prazo" data-in="prazo" value="${esc(j.prazo)}"></div></div>
+    ${dateRow("entregue","1. Entregue em",j.entregue,"ent")}
+    ${dateRow("aprovado","2. Cliente aprovou em",j.aprovado,"apr")}
+    <div class="row" data-sec="alt"><span class="lbl">3. Alterações</span>${seg("alt",[["nao","Não teve","g"],["andamento","Em andamento"],["concluida","Feitas","g"]],j.alt)}</div>
+    <div class="row" data-sec="drv"><span class="lbl">4. Link do Drive</span>${seg("drive",[["ok","Funcionando","g"],["quebrado","Quebrado","r"],["falta","Falta enviar","r"],["na","Não se aplica"]],j.drive)}
+      <div class="link"><input class="f" type="url" placeholder="https://drive.google.com/…" data-in="driveUrl" value="${esc(j.driveUrl)}">${safeUrl(j.driveUrl)?`<a href="${esc(safeUrl(j.driveUrl))}" target="_blank" rel="noopener">Abrir</a>`:""}</div></div>
+    <div class="row" data-sec="yt"><span class="lbl">5. Link do YouTube</span>${seg("yt",[["ok","Privado e ok","g"],["publico","Tá público","r"],["quebrado","Quebrado","r"],["falta","Falta enviar","r"],["na","Não se aplica"]],j.yt)}
+      <div class="link"><input class="f" type="url" placeholder="https://youtu.be/…" data-in="ytUrl" value="${esc(j.ytUrl)}">${safeUrl(j.ytUrl)?`<a href="${esc(safeUrl(j.ytUrl))}" target="_blank" rel="noopener">Abrir</a>`:""}</div></div>
+    <div class="row" data-sec="pecas"><span class="lbl">Peças entregues</span>
+      <div class="pt"><span class="h">Peça</span><span class="h">Tem?</span><span class="h">No Drive</span><span class="h">No YouTube</span>
+      ${PECAS.map(([k,l])=>{const p=pg(j,k);return`<b>${l}</b><div class="seg"><button class="g" data-pc="${k}" data-pf="tem" data-pv="1" aria-pressed="${p.tem===true}">Sim</button><button data-pc="${k}" data-pf="tem" data-pv="0" aria-pressed="${p.tem===false}">Não</button></div>
+        <button class="ck" data-pc="${k}" data-pf="drive" aria-pressed="${!!p.drive}" ${p.tem===false?"disabled":""}>${p.drive?"✓ Drive":"Drive"}</button><button class="ck" data-pc="${k}" data-pf="yt" aria-pressed="${!!p.yt}" ${p.tem===false?"disabled":""}>${p.yt?"✓ YouTube":"YouTube"}</button>`}).join("")}</div></div>
+    <div class="row" data-sec="ctr"><span class="lbl">6. Conferido com o contrato</span>${seg("nadaFalta",[[true,"Nada faltando","g"],[false,"Ainda falta algo"]],!!j.nadaFalta)}
+      <label for="f-con">O que foi contratado</label><textarea class="f" id="f-con" data-in="contratado">${esc(j.contratado)}</textarea>
+      <label for="f-falta">O que falta</label><textarea class="f" id="f-falta" data-in="falta">${esc(j.falta)}</textarea></div>
+    <div class="two"><div class="row"><label for="f-br">Onde estão os brutos</label><input class="f" id="f-br" data-in="brutos" value="${esc(j.brutos)}"></div>
+    <div class="row"><label for="f-gb">Tamanho (GB)</label><input class="f" id="f-gb" type="number" step="0.1" inputmode="decimal" data-in="gb" value="${esc(j.gb??"")}"></div></div>
+    <div class="row"><label for="f-ct">Contrato (arquivo ou link)</label><input class="f" id="f-ct" data-in="contrato" value="${esc(j.contrato)}"></div>
+    <div class="row"><label for="f-obs">Observações</label><textarea class="f" id="f-obs" data-in="obs">${esc(j.obs)}</textarea></div>
+    ${j.deletado?`<button class="open" data-undel>Desfazer "brutos deletados"</button>`:liberado(j)?`<button class="danger" data-del>Marcar brutos como deletados</button><p class="note">Isso só registra aqui. Apagar os arquivos de verdade é com você.</p>`:""}
+  </div>`;
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.f){filter=t.dataset.f;render();return}
+  if(t.dataset.cat){cat=t.dataset.cat;try{localStorage.setItem("ent-cat",cat)}catch(e){}render();return}
+  if(t.dataset.quick){quick(t.dataset.id,t.dataset.quick);return}
+  if(t.dataset.open){openId=t.dataset.open;drawDlg();$("#dlg").showModal();return}
+  if(t.hasAttribute("data-close")){$("#dlg").close();return}
+  if(t.dataset.pc&&openId){const j=jobs.find(x=>x.id===openId);const pecas=JSON.parse(JSON.stringify(j.pecas||{}));const p=pecas[t.dataset.pc]||(pecas[t.dataset.pc]={});
+    if(t.dataset.pf==="tem"){const v=t.dataset.pv==="1";p.tem=p.tem===v?null:v;if(v===false){p.drive=false;p.yt=false}}
+    else{p[t.dataset.pf]=!p[t.dataset.pf];if(p[t.dataset.pf])p.tem=true}
+    save(openId,{pecas});return}
+  const sg=t.closest(".seg");
+  if(sg&&openId){let v=t.dataset.v;v=v==="true"?true:v==="false"?false:v;save(openId,{[sg.dataset.field]:v});return}
+  if(t.dataset.today){save(openId,{[t.dataset.today]:today()});return}
+  if(t.dataset.clear){save(openId,{[t.dataset.clear]:""});return}
+  if(t.hasAttribute("data-del")){save(openId,{deletado:today()});return}
+  if(t.hasAttribute("data-undel")){save(openId,{deletado:""});return}
+});
+document.addEventListener("change",e=>{
+  const f=e.target.dataset?.in;if(!f||!openId)return;
+  let v=e.target.value;if(f==="gb")v=v===""?null:+v;
+  save(openId,{[f]:v});
+});
+$("#dlg").addEventListener("close",()=>{openId=null});
+$("#q").addEventListener("input",e=>{q=e.target.value;render()});
+$("#add").addEventListener("click",async()=>{
+  const id="j"+Date.now().toString(36);
+  const j={nome:"Novo job",tipo:"Corporativo",capt:today(),prazo:"",agendado:false,entregue:"",aprovado:"",alt:"?",drive:"?",driveUrl:"",yt:"?",ytUrl:"",nadaFalta:false,contratado:"",falta:"",contrato:"",brutos:"",gb:null,deletado:"",obs:""};
+  jobs.push({id,...j});filter="all";openId=id;render();drawDlg();$("#dlg").showModal();
+  try{await run("criar",id,j);$("#sync").textContent="Job criado"}catch(err){$("#sync").textContent="Erro ao criar job"}
+});
+async function load(first){
+  if(!hasGAS&&!getK())return;
+  if(pend||(document.activeElement&&document.activeElement.matches&&document.activeElement.matches("#dlg input,#dlg textarea,#dlg select")))return;
+  try{const list=await run("listar");if(pend)return;jobs=list;
+    const d=new Date();$("#sync").textContent="Atualizado "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+    render();if(openId)drawDlg();}
+  catch(e){$("#sync").textContent="Erro ao carregar";if(first)$("#list").innerHTML='<p class="empty">Não consegui carregar os jobs. Puxe pra atualizar a página.</p>'}
+}
+$("#gate-f").addEventListener("submit",e=>{e.preventDefault();const v=$("#gate-k").value.trim();if(!v)return;localStorage.setItem("ent-k",v);$("#gate").hidden=true;load(true)});
+if(!hasGAS&&!getK())showGate(false);else load(true);
+setInterval(()=>{if(!document.hidden)load()},20000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+}
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
+</body>
+</html>
