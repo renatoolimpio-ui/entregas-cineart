@@ -204,7 +204,7 @@ function card(j){{const [t,c]=label(j);return`<article class="job ${catOf(j)} ${
     ${j.agendado?"":pcChips(j)}
     <div class="foot"><span>${j.gb!=null&&j.gb!==""?`Brutos <b>${esc(j.gb)} GB</b>`:esc(j.brutos?"Brutos: "+j.brutos:"")}</span><button class="open" data-open="${esc(j.id)}">Detalhes</button></div>
   </article>`}}
-const API_URL="__API_URL__";
+const API_URL="https://script.google.com/macros/s/AKfycbxsDXqXFGXCpAel1-AQtfOLB3ihnNmoIWFwi8hA62g5yqtzJPFZxvF0bWLizlM2w4TVNQ/exec";
 const hasGAS=typeof google!=="undefined"&&google.script&&google.script.run;
 const getK=()=>localStorage.getItem("ent-k")||"";
 async function run(fn,...args){
